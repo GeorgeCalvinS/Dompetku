@@ -132,4 +132,38 @@ class SharedPrefManager(context: Context) {
     fun clearAllData() {
         sp.edit().clear().apply()
     }
+
+    fun saveUserSession(username: String, nama: String, email: String) {
+        sp.edit()
+            .putBoolean("spIsLoggedIn", true)
+            .putString("spUsername", username)
+            .putString("spNama", nama)
+            .putString("spEmail", email)
+            .apply()
+    }
+
+    fun isLoggedIn(): Boolean {
+        return sp.getBoolean("spIsLoggedIn", false)
+    }
+
+    fun getLoggedInUsername(): String {
+        return sp.getString("spUsername", "") ?: ""
+    }
+
+    fun getLoggedInName(): String {
+        return sp.getString("spNama", "") ?: ""
+    }
+
+    fun getLoggedInEmail(): String {
+        return sp.getString("spEmail", "") ?: ""
+    }
+
+    fun logout() {
+        sp.edit()
+            .remove("spIsLoggedIn")
+            .remove("spUsername")
+            .remove("spNama")
+            .remove("spEmail")
+            .apply()
+    }
 }

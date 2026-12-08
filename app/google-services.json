@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "618622237376",
+    "project_id": "cobabaseproject",
+    "storage_bucket": "cobabaseproject.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:618622237376:android:8333e0d1cad3dbcdf2cb25",
+        "android_client_info": {
+          "package_name": "com.example.dompetku"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACtq3Qm85PUAAV3oRTayWkVa0FxWD6zvQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:618622237376:android:b19277377f9ace43f2cb25",
+        "android_client_info": {
+          "package_name": "com.example.project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACtq3Qm85PUAAV3oRTayWkVa0FxWD6zvQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:618622237376:android:e860a4a46d0d6a8cf2cb25",
+        "android_client_info": {
+          "package_name": "com.example.recycleviewpaba"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACtq3Qm85PUAAV3oRTayWkVa0FxWD6zvQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
