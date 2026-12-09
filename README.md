@@ -3,3 +3,4 @@
 12/8/2026/20.51 PM : Register dan terdaftar di Firestore
 12/8/2026/21.10 PM : Penambahan Login menggunakan akun yang terdaftar
 12/9/2026:Logout keluar dari akun & CRUD transaksi ke Firestore (Sync)
+12/9/2026/6.40PM : Filter data
