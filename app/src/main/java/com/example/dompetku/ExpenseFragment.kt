@@ -18,6 +18,7 @@ class ExpenseFragment : Fragment() {
     private var _binding: FragmentExpenseBinding? = null
     private val binding get() = _binding!!
     private lateinit var prefManager: SharedPrefManager
+    private lateinit var transactionRepo: TransactionRepository
     private var expenseCategories: List<Category> = emptyList()
     private var editTransaction: Transaction? = null
     private val gson = Gson()
@@ -33,6 +34,7 @@ class ExpenseFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         prefManager = SharedPrefManager(requireContext())
+        transactionRepo = TransactionRepository(requireContext())
 
         arguments?.getString("transaction_json")?.let { json ->
             editTransaction = gson.fromJson(json, Transaction::class.java)
@@ -132,7 +134,7 @@ class ExpenseFragment : Fragment() {
                     description = description,
                     date = date
                 )
-                prefManager.updateTransaction(updatedTransaction)
+                transactionRepo.updateTransaction(updatedTransaction)
                 Toast.makeText(requireContext(), "Pengeluaran berhasil diubah",
                     Toast.LENGTH_SHORT).show()
             } else {
@@ -144,7 +146,7 @@ class ExpenseFragment : Fragment() {
                     date = date,
                     type = "Pengeluaran"
                 )
-                prefManager.addTransaction(transaction)
+                transactionRepo.addTransaction(transaction)
                 Toast.makeText(requireContext(), "Pengeluaran berhasil ditambahkan",
                     Toast.LENGTH_SHORT).show()
             }

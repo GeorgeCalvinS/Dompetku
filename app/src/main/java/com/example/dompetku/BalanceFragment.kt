@@ -1,5 +1,6 @@
 ﻿package com.example.dompetku
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,6 +18,11 @@ class BalanceFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var prefManager: SharedPrefManager
     private val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "spTransaction" && _binding != null) {
+            loadBalance()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,7 +41,15 @@ class BalanceFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         if (::prefManager.isInitialized) {
+            prefManager.sp.registerOnSharedPreferenceChangeListener(prefListener)
             loadBalance()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::prefManager.isInitialized) {
+            prefManager.sp.unregisterOnSharedPreferenceChangeListener(prefListener)
         }
     }
 

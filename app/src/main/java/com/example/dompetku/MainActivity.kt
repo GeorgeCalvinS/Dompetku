@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.fragment.NavHostFragment
@@ -16,6 +17,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var prefManager: SharedPrefManager
+    private lateinit var transactionRepo: TransactionRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,6 +26,7 @@ class MainActivity : AppCompatActivity() {
             navigateToLogin()
             return
         }
+        transactionRepo = TransactionRepository(this)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -53,6 +56,20 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNavigation.itemIconTintList = null
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (::transactionRepo.isInitialized && prefManager.isLoggedIn()) {
+            transactionRepo.startRealtimeSync()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (::transactionRepo.isInitialized) {
+            transactionRepo.stopRealtimeSync()
+        }
+    }
+
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.main_menu, menu)
         return true
@@ -60,12 +77,32 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.action_sync -> {
+                transactionRepo.syncFromFirestore(forceServer = true) { success, count, errorMessage ->
+                    if (success) {
+                        Toast.makeText(
+                            this,
+                            "Sinkronisasi Firestore berhasil ($count transaksi)",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        Toast.makeText(
+                            this,
+                            "Gagal sinkronisasi: $errorMessage",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+                true
+            }
             R.id.action_logout -> {
                 AlertDialog.Builder(this)
                     .setTitle("Logout")
                     .setMessage("Apakah Anda yakin ingin keluar dari akun ini?")
                     .setPositiveButton("Ya") { _, _ ->
+                        transactionRepo.stopRealtimeSync()
                         prefManager.logout()
+                        Toast.makeText(this, "Berhasil logout", Toast.LENGTH_SHORT).show()
                         navigateToLogin()
                     }
                     .setNegativeButton("Batal", null)

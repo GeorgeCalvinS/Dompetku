@@ -164,6 +164,7 @@ class SharedPrefManager(context: Context) {
             .remove("spUsername")
             .remove("spNama")
             .remove("spEmail")
+            .remove("spTransaction")
             .apply()
     }
 }

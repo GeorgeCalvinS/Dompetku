@@ -1,5 +1,6 @@
 ﻿package com.example.dompetku
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -22,6 +23,7 @@ class TransactionFragment : Fragment() {
     private var _binding: FragmentTransactionBinding? = null
     private val binding get() = _binding!!
     private lateinit var prefManager: SharedPrefManager
+    private lateinit var transactionRepo: TransactionRepository
     private lateinit var adapter: TransactionAdapter
     private val gson = Gson()
 
@@ -31,6 +33,11 @@ class TransactionFragment : Fragment() {
     private var sortByDateDesc = true
     private var sortByAmountDesc = true
     private var sortBy = "date"
+    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "spTransaction" && _binding != null) {
+            loadTransactions()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -43,6 +50,7 @@ class TransactionFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         prefManager = SharedPrefManager(requireContext())
+        transactionRepo = TransactionRepository(requireContext())
 
         setupRecyclerView()
         setupSearch()
@@ -55,7 +63,15 @@ class TransactionFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         if (::prefManager.isInitialized) {
+            prefManager.sp.registerOnSharedPreferenceChangeListener(prefListener)
             loadTransactions()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::prefManager.isInitialized) {
+            prefManager.sp.unregisterOnSharedPreferenceChangeListener(prefListener)
         }
     }
 
@@ -172,7 +188,7 @@ class TransactionFragment : Fragment() {
             .setTitle("Hapus Transaksi")
             .setMessage("Apakah Anda yakin ingin menghapus transaksi \"${transaction.description}\"?")
             .setPositiveButton("Hapus") { _, _ ->
-                prefManager.deleteTransaction(transaction.id)
+                transactionRepo.deleteTransaction(transaction.id)
                 Toast.makeText(requireContext(), "Transaksi berhasil dihapus",
                     Toast.LENGTH_SHORT).show()
                 loadTransactions()

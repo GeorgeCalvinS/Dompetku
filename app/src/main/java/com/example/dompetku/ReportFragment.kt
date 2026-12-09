@@ -1,5 +1,6 @@
 package com.example.dompetku
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,6 +19,11 @@ class ReportFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var prefManager: SharedPrefManager
     private val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "spTransaction" && _binding != null) {
+            loadReport()
+        }
+    }
 
     private val months = arrayOf(
         "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -39,6 +45,21 @@ class ReportFragment : Fragment() {
         setupMonthSpinner()
         setupYearSpinner()
         setupShowReportButton()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::prefManager.isInitialized) {
+            prefManager.sp.registerOnSharedPreferenceChangeListener(prefListener)
+            loadReport()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::prefManager.isInitialized) {
+            prefManager.sp.unregisterOnSharedPreferenceChangeListener(prefListener)
+        }
     }
 
     private fun setupMonthSpinner() {
