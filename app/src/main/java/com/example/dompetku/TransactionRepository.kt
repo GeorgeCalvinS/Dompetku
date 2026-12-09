@@ -25,14 +25,16 @@ class TransactionRepository(context: Context) {
 
     fun addTransaction(transaction: Transaction) {
         val username = prefManager.getLoggedInUsername()
-        val tx = transaction.copy(username = username)
-        prefManager.addTransaction(tx)
+        val localTx = transaction.copy(username = username, synced = false)
+        prefManager.addTransaction(localTx)
 
+        val cloudTx = localTx.copy(synced = true)
         userTransactionsRef()
-            ?.document(tx.id)
-            ?.set(tx)
+            ?.document(cloudTx.id)
+            ?.set(cloudTx)
             ?.addOnSuccessListener {
-                Log.d("Firebase", "Transaksi ${tx.id} berhasil disimpan ke Firestore")
+                prefManager.updateTransaction(cloudTx)
+                Log.d("Firebase", "Transaksi ${cloudTx.id} berhasil disimpan ke Firestore")
             }
             ?.addOnFailureListener { e ->
                 Log.e("Firebase", "Gagal simpan transaksi ke Firestore: ${e.message}")
@@ -41,14 +43,16 @@ class TransactionRepository(context: Context) {
 
     fun updateTransaction(transaction: Transaction) {
         val username = prefManager.getLoggedInUsername()
-        val tx = transaction.copy(username = username)
-        prefManager.updateTransaction(tx)
+        val localTx = transaction.copy(username = username, synced = false)
+        prefManager.updateTransaction(localTx)
 
+        val cloudTx = localTx.copy(synced = true)
         userTransactionsRef()
-            ?.document(tx.id)
-            ?.set(tx)
+            ?.document(cloudTx.id)
+            ?.set(cloudTx)
             ?.addOnSuccessListener {
-                Log.d("Firebase", "Transaksi ${tx.id} berhasil diperbarui di Firestore")
+                prefManager.updateTransaction(cloudTx)
+                Log.d("Firebase", "Transaksi ${cloudTx.id} berhasil diperbarui di Firestore")
             }
             ?.addOnFailureListener { e ->
                 Log.e("Firebase", "Gagal perbarui transaksi di Firestore: ${e.message}")
@@ -69,6 +73,31 @@ class TransactionRepository(context: Context) {
             }
     }
 
+    fun syncSingleTransaction(
+        transaction: Transaction,
+        onComplete: ((success: Boolean, errorMessage: String?) -> Unit)? = null
+    ) {
+        val ref = userTransactionsRef()
+        if (ref == null) {
+            onComplete?.invoke(false, "User belum login")
+            return
+        }
+
+        val username = prefManager.getLoggedInUsername()
+        val cloudTx = transaction.copy(username = username, synced = true)
+        ref.document(cloudTx.id)
+            .set(cloudTx)
+            .addOnSuccessListener {
+                prefManager.updateTransaction(cloudTx)
+                Log.d("Firebase", "Sync per data ${cloudTx.id} berhasil")
+                onComplete?.invoke(true, null)
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firebase", "Gagal sync per data ${cloudTx.id}: ${e.message}")
+                onComplete?.invoke(false, e.message)
+            }
+    }
+
     fun syncFromFirestore(
         forceServer: Boolean = false,
         onComplete: ((success: Boolean, count: Int, errorMessage: String?) -> Unit)? = null
@@ -79,18 +108,41 @@ class TransactionRepository(context: Context) {
             return
         }
 
+        val username = prefManager.getLoggedInUsername()
         val source = if (forceServer) Source.SERVER else Source.DEFAULT
-        ref.get(source)
-            .addOnSuccessListener { snapshot ->
-                val syncedList = extractTransactions(snapshot)
-                prefManager.saveTransactions(syncedList)
-                Log.d("Firebase", "Sinkronisasi transaksi berhasil (${syncedList.size} data)")
-                onComplete?.invoke(true, syncedList.size, null)
+        val unsyncedList = prefManager.getTransactions().filter { !it.synced }
+
+        fun fetchAllFromFirestore() {
+            ref.get(source)
+                .addOnSuccessListener { snapshot ->
+                    val syncedList = extractTransactions(snapshot)
+                    prefManager.saveTransactions(syncedList)
+                    Log.d("Firebase", "Sinkronisasi keseluruhan data berhasil (${syncedList.size} data)")
+                    onComplete?.invoke(true, syncedList.size, null)
+                }
+                .addOnFailureListener { e ->
+                    Log.e("Firebase", "Gagal sinkronisasi transaksi: ${e.message}")
+                    onComplete?.invoke(false, 0, e.message)
+                }
+        }
+
+        if (unsyncedList.isNotEmpty()) {
+            val batch = db.batch()
+            for (item in unsyncedList) {
+                val cloudTx = item.copy(username = username, synced = true)
+                batch.set(ref.document(cloudTx.id), cloudTx)
             }
-            .addOnFailureListener { e ->
-                Log.e("Firebase", "Gagal sinkronisasi transaksi: ${e.message}")
-                onComplete?.invoke(false, 0, e.message)
-            }
+            batch.commit()
+                .addOnSuccessListener {
+                    fetchAllFromFirestore()
+                }
+                .addOnFailureListener { e ->
+                    Log.e("Firebase", "Gagal upload transaksi lokal saat sync: ${e.message}")
+                    onComplete?.invoke(false, 0, e.message)
+                }
+        } else {
+            fetchAllFromFirestore()
+        }
     }
 
     fun startRealtimeSync() {
@@ -104,9 +156,15 @@ class TransactionRepository(context: Context) {
             }
             if (snapshot == null) return@addSnapshotListener
 
-            val syncedList = extractTransactions(snapshot)
-            prefManager.saveTransactions(syncedList)
-            Log.d("Firebase", "Realtime sync update: ${syncedList.size} transaksi")
+            val cloudList = extractTransactions(snapshot)
+            val localUnsynced = prefManager.getTransactions().filter { !it.synced }
+            val unsyncedIds = localUnsynced.map { it.id }.toSet()
+            val mergedList = ArrayList<Transaction>()
+            mergedList.addAll(cloudList.filter { it.id !in unsyncedIds })
+            mergedList.addAll(localUnsynced)
+
+            prefManager.saveTransactions(mergedList)
+            Log.d("Firebase", "Realtime sync update: ${mergedList.size} transaksi")
         }
     }
 
@@ -115,7 +173,12 @@ class TransactionRepository(context: Context) {
         for (doc in snapshot.documents) {
             val tx = doc.toObject(Transaction::class.java)
             if (tx != null) {
-                list.add(if (tx.id.isEmpty()) tx.copy(id = doc.id) else tx)
+                list.add(
+                    tx.copy(
+                        id = if (tx.id.isEmpty()) doc.id else tx.id,
+                        synced = true
+                    )
+                )
             }
         }
         return list

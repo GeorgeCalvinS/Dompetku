@@ -56,6 +56,7 @@ class TransactionFragment : Fragment() {
         setupSearch()
         setupFilter()
         setupSort()
+        setupSyncAll()
 
         loadTransactions()
     }
@@ -79,7 +80,8 @@ class TransactionFragment : Fragment() {
         adapter = TransactionAdapter(
             mutableListOf(),
             onEdit = { transaction -> editTransaction(transaction) },
-            onDelete = { transaction -> deleteTransaction(transaction) }
+            onDelete = { transaction -> deleteTransaction(transaction) },
+            onSync = { transaction -> syncSingleTransaction(transaction) }
         )
         binding.rvTransactions.layoutManager = LinearLayoutManager(requireContext())
         binding.rvTransactions.adapter = adapter
@@ -128,6 +130,54 @@ class TransactionFragment : Fragment() {
             sortByAmountDesc = !sortByAmountDesc
             binding.btnSortAmount.text = if (sortByAmountDesc) "Jumlah (Desc)" else "Jumlah (Asc)"
             applyFiltersAndSort()
+        }
+    }
+
+    private fun setupSyncAll() {
+        binding.btnSyncAll.setOnClickListener {
+            syncAllTransactions()
+        }
+    }
+
+    private fun syncSingleTransaction(transaction: Transaction) {
+        transactionRepo.syncSingleTransaction(transaction) { success, errorMessage ->
+            if (!isAdded) return@syncSingleTransaction
+            if (success) {
+                Toast.makeText(
+                    requireContext(),
+                    "Transaksi \"${transaction.description}\" berhasil disinkronkan",
+                    Toast.LENGTH_SHORT
+                ).show()
+                loadTransactions()
+            } else {
+                Toast.makeText(
+                    requireContext(),
+                    "Gagal sync transaksi: $errorMessage",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private fun syncAllTransactions() {
+        binding.btnSyncAll.isEnabled = false
+        transactionRepo.syncFromFirestore(forceServer = true) { success, count, errorMessage ->
+            if (!isAdded || _binding == null) return@syncFromFirestore
+            binding.btnSyncAll.isEnabled = true
+            if (success) {
+                Toast.makeText(
+                    requireContext(),
+                    "Sinkronisasi keseluruhan berhasil ($count transaksi)",
+                    Toast.LENGTH_SHORT
+                ).show()
+                loadTransactions()
+            } else {
+                Toast.makeText(
+                    requireContext(),
+                    "Gagal sinkronisasi semua data: $errorMessage",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 

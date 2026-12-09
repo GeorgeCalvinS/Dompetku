@@ -8,7 +8,8 @@ data class Transaction(
     val description: String = "",
     val date: String = "",
     val type: String = "",
-    val username: String = ""
+    val username: String = "",
+    val synced: Boolean = false
 ) {
     companion object {
         const val COLLECTION_TRANSACTIONS = "tbTransaksi"

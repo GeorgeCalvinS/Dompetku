@@ -81,10 +81,29 @@
                 android:textStyle="bold"
                 android:layout_marginStart="12dp" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/tvSyncStatus"
+                android:text="Belum Sync"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:layout_marginStart="10dp" />
+
             <View
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:layout_weight="1" />
+
+            <ImageButton
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:id="@+id/btnSyncTransaction"
+                android:src="@android:drawable/ic_popup_sync"
+                app:tint="@color/blue"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Sync"
+                android:layout_marginEnd="4dp" />
 
             <ImageButton
                 android:layout_width="36dp"

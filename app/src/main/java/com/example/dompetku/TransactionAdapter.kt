@@ -14,7 +14,8 @@ class TransactionAdapter(
     private var transactions: MutableList<Transaction>,
     private val onEdit: (Transaction) -> Unit,
     private val onDelete: (Transaction) -> Unit,
-    private val showActions: Boolean = true
+    private val showActions: Boolean = true,
+    private val onSync: ((Transaction) -> Unit)? = null
 ) : RecyclerView.Adapter<TransactionAdapter.TransactionViewHolder>() {
 
     private val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
@@ -55,11 +56,33 @@ class TransactionAdapter(
             }
 
             if (showActions) {
+                tvSyncStatus.visibility = View.VISIBLE
+                if (transaction.synced) {
+                    tvSyncStatus.text = "Sudah Sync"
+                    tvSyncStatus.setTextColor(
+                        ContextCompat.getColor(root.context, R.color.green)
+                    )
+                } else {
+                    tvSyncStatus.text = "Belum Sync"
+                    tvSyncStatus.setTextColor(
+                        ContextCompat.getColor(root.context, R.color.blue)
+                    )
+                }
+
+                if (onSync != null) {
+                    btnSyncTransaction.visibility = View.VISIBLE
+                    btnSyncTransaction.setOnClickListener { onSync.invoke(transaction) }
+                } else {
+                    btnSyncTransaction.visibility = View.GONE
+                }
+
                 btnEditTransaction.visibility = View.VISIBLE
                 btnDeleteTransaction.visibility = View.VISIBLE
                 btnEditTransaction.setOnClickListener { onEdit(transaction) }
                 btnDeleteTransaction.setOnClickListener { onDelete(transaction) }
             } else {
+                tvSyncStatus.visibility = View.GONE
+                btnSyncTransaction.visibility = View.GONE
                 btnEditTransaction.visibility = View.GONE
                 btnDeleteTransaction.visibility = View.GONE
             }
