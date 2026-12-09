@@ -5,6 +5,7 @@ import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.firestore
@@ -182,6 +183,37 @@ class TransactionRepository(context: Context) {
             }
         }
         return list
+    }
+
+    fun filterFromFirestore(
+        type: String? = null,
+        categoryName: String? = null,
+        onComplete: (success: Boolean, list: ArrayList<Transaction>, errorMessage: String?) -> Unit
+    ) {
+        val ref = userTransactionsRef()
+        if (ref == null) {
+            onComplete(false, ArrayList(), "User belum login")
+            return
+        }
+
+        var query: Query = ref
+        if (!type.isNullOrEmpty() && !type.equals("Semua", ignoreCase = true)) {
+            query = query.whereEqualTo("type", type)
+        }
+        if (!categoryName.isNullOrEmpty() && !categoryName.equals("Semua Kategori", ignoreCase = true)) {
+            query = query.whereEqualTo("categoryName", categoryName)
+        }
+
+        query.get()
+            .addOnSuccessListener { snapshot ->
+                val filteredList = extractTransactions(snapshot)
+                Log.d("Firebase", "Filter Firestore berhasil (${filteredList.size} data)")
+                onComplete(true, filteredList, null)
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firebase", "Gagal filter data Firestore: ${e.message}")
+                onComplete(false, ArrayList(), e.message)
+            }
     }
 
     fun stopRealtimeSync() {

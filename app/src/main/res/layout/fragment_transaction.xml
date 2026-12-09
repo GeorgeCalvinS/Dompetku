@@ -59,6 +59,31 @@
             android:layout_weight="1"
             android:layout_marginEnd="4dp"
             android:background="@android:drawable/btn_dropdown" />
+
+        <Spinner
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:id="@+id/spinnerCategoryFilter"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@android:drawable/btn_dropdown" />
+
+        <Spinner
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:id="@+id/spinnerSyncFilter"
+            android:layout_weight="1"
+            android:background="@android:drawable/btn_dropdown" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
         <com.google.android.material.button.MaterialButton
             android:layout_width="wrap_content"
             android:layout_height="36dp"
@@ -74,6 +99,16 @@
             android:layout_height="36dp"
             android:id="@+id/btnSortAmount"
             android:text="Jumlah (Desc)"
+            android:textSize="11sp"
+            android:layout_marginEnd="4dp"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            app:cornerRadius="8dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:id="@+id/btnResetFilter"
+            android:text="Reset"
             android:textSize="11sp"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             app:cornerRadius="8dp" />

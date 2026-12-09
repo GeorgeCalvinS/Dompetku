@@ -29,7 +29,10 @@ class TransactionFragment : Fragment() {
 
     private var allTransactions: List<Transaction> = emptyList()
     private var currentFilter = "Semua"
+    private var currentCategoryFilter = "Semua Kategori"
+    private var currentSyncFilter = "Semua Status"
     private var currentSearch = ""
+    private var categoryOptions: List<String> = listOf("Semua Kategori")
     private var sortByDateDesc = true
     private var sortByAmountDesc = true
     private var sortBy = "date"
@@ -55,7 +58,10 @@ class TransactionFragment : Fragment() {
         setupRecyclerView()
         setupSearch()
         setupFilter()
+        setupCategoryFilter()
+        setupSyncFilter()
         setupSort()
+        setupResetFilter()
         setupSyncAll()
 
         loadTransactions()
@@ -114,6 +120,79 @@ class TransactionFragment : Fragment() {
                 applyFiltersAndSort()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+    }
+
+    private fun setupCategoryFilter() {
+        refreshCategoryFilterOptions()
+        binding.spinnerCategoryFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (position in categoryOptions.indices) {
+                    currentCategoryFilter = categoryOptions[position]
+                    applyFiltersAndSort()
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+    }
+
+    private fun refreshCategoryFilterOptions() {
+        val namesFromPrefs = prefManager.getCategories().map { it.name }
+        val namesFromTx = prefManager.getTransactions().map { it.categoryName }
+        val uniqueNames = (namesFromPrefs + namesFromTx)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .sorted()
+
+        categoryOptions = listOf("Semua Kategori") + uniqueNames
+        val spinnerAdapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            categoryOptions
+        )
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.spinnerCategoryFilter.adapter = spinnerAdapter
+
+        val selectedIndex = categoryOptions.indexOf(currentCategoryFilter)
+        if (selectedIndex >= 0) {
+            binding.spinnerCategoryFilter.setSelection(selectedIndex)
+        } else {
+            currentCategoryFilter = "Semua Kategori"
+            binding.spinnerCategoryFilter.setSelection(0)
+        }
+    }
+
+    private fun setupSyncFilter() {
+        val syncOptions = arrayOf("Semua Status", "Sudah Sync", "Belum Sync")
+        val spinnerAdapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            syncOptions
+        )
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.spinnerSyncFilter.adapter = spinnerAdapter
+
+        binding.spinnerSyncFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                currentSyncFilter = syncOptions[position]
+                applyFiltersAndSort()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+    }
+
+    private fun setupResetFilter() {
+        binding.btnResetFilter.setOnClickListener {
+            currentFilter = "Semua"
+            currentCategoryFilter = "Semua Kategori"
+            currentSyncFilter = "Semua Status"
+            currentSearch = ""
+            binding.etSearch.setText("")
+            binding.spinnerFilter.setSelection(0)
+            binding.spinnerCategoryFilter.setSelection(0)
+            binding.spinnerSyncFilter.setSelection(0)
+            applyFiltersAndSort()
         }
     }
 
@@ -183,6 +262,7 @@ class TransactionFragment : Fragment() {
 
     private fun loadTransactions() {
         allTransactions = prefManager.getTransactions()
+        refreshCategoryFilterOptions()
         applyFiltersAndSort()
     }
 
@@ -192,6 +272,18 @@ class TransactionFragment : Fragment() {
         filtered = when (currentFilter) {
             "Pemasukan" -> filtered.filter { it.type.equals("Pemasukan", ignoreCase = true) }
             "Pengeluaran" -> filtered.filter { it.type.equals("Pengeluaran", ignoreCase = true) }
+            else -> filtered
+        }
+
+        if (currentCategoryFilter != "Semua Kategori") {
+            filtered = filtered.filter {
+                it.categoryName.equals(currentCategoryFilter, ignoreCase = true)
+            }
+        }
+
+        filtered = when (currentSyncFilter) {
+            "Sudah Sync" -> filtered.filter { it.synced }
+            "Belum Sync" -> filtered.filter { !it.synced }
             else -> filtered
         }
 
