@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.example.dompetku.helper.BudgetManager
 import androidx.navigation.fragment.findNavController
 import com.example.dompetku.databinding.FragmentExpenseBinding
 import com.google.gson.Gson
@@ -134,7 +135,14 @@ class ExpenseFragment : Fragment() {
                     description = description,
                     date = date
                 )
+                val oldCategoryId = editTransaction!!.categoryId
                 transactionRepo.updateTransaction(updatedTransaction)
+                // Pakai scope aplikasi: fragment ini langsung di-pop di bawah, dan scope fragment
+                // akan DIBATALKAN sebelum notifikasi sempat dikirim.
+                if (oldCategoryId != selectedCategory.id) {
+                    BudgetManager.launchRecalculateForCategory(requireContext(), oldCategoryId, false)
+                }
+                BudgetManager.launchRecalculateForCategory(requireContext(), selectedCategory.id, true)
                 Toast.makeText(requireContext(), "Pengeluaran berhasil diubah",
                     Toast.LENGTH_SHORT).show()
             } else {
@@ -147,6 +155,7 @@ class ExpenseFragment : Fragment() {
                     type = "Pengeluaran"
                 )
                 transactionRepo.addTransaction(transaction)
+                BudgetManager.launchRecalculateForCategory(requireContext(), selectedCategory.id, true)
                 Toast.makeText(requireContext(), "Pengeluaran berhasil ditambahkan",
                     Toast.LENGTH_SHORT).show()
             }
@@ -160,3 +169,4 @@ class ExpenseFragment : Fragment() {
         _binding = null
     }
 }
+

@@ -1,4 +1,4 @@
-﻿package com.example.dompetku
+package com.example.dompetku
 
 import android.content.SharedPreferences
 import android.os.Bundle
@@ -12,6 +12,7 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
+import com.example.dompetku.helper.BudgetManager
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.dompetku.R
@@ -331,6 +332,9 @@ class TransactionFragment : Fragment() {
             .setMessage("Apakah Anda yakin ingin menghapus transaksi \"${transaction.description}\"?")
             .setPositiveButton("Hapus") { _, _ ->
                 transactionRepo.deleteTransaction(transaction.id)
+                if (transaction.type.equals("Pengeluaran", ignoreCase = true)) {
+                    BudgetManager.launchRecalculateForCategory(requireContext(), transaction.categoryId, false)
+                }
                 Toast.makeText(requireContext(), "Transaksi berhasil dihapus",
                     Toast.LENGTH_SHORT).show()
                 loadTransactions()
@@ -344,3 +348,4 @@ class TransactionFragment : Fragment() {
         _binding = null
     }
 }
+
