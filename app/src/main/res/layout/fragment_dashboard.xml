@@ -143,8 +143,18 @@
                 android:text="+ Pengeluaran"
                 android:backgroundTint="@color/red"
                 app:cornerRadius="8dp" />
-
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenBudget"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Budgeting Bulanan &amp; Sync Firebase"
+            android:textAllCaps="false"
+            android:backgroundTint="@color/blue"
+            app:icon="@drawable/ic_budget"
+            app:cornerRadius="8dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -161,3 +171,4 @@
 
     </LinearLayout>
 </ScrollView>
+

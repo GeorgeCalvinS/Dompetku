@@ -45,6 +45,10 @@ class DashboardFragment : Fragment() {
             findNavController().navigate(R.id.action_dashboard_to_expense)
         }
 
+        binding.btnOpenBudget.setOnClickListener {
+            findNavController().navigate(R.id.action_dashboard_to_budget)
+        }
+
         loadDashboard()
     }
 
@@ -92,3 +96,4 @@ class DashboardFragment : Fragment() {
         _binding = null
     }
 }
+

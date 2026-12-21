@@ -16,6 +16,9 @@
         <action
             android:id="@+id/action_dashboard_to_expense"
             app:destination="@id/expenseFragment" />
+        <action
+            android:id="@+id/action_dashboard_to_budget"
+            app:destination="@id/budgetFragment" />
     </fragment>
 
     <fragment
@@ -60,5 +63,11 @@
         android:name="com.example.dompetku.ReportFragment"
         android:label="Laporan"
         tools:layout="@layout/fragment_report" />
+
+    <fragment
+        android:id="@+id/budgetFragment"
+        android:name="com.example.dompetku.BudgetFragment"
+        android:label="Budgeting"
+        tools:layout="@layout/fragment_budget" />
 
 </navigation>

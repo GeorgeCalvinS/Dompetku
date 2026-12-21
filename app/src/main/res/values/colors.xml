@@ -11,4 +11,7 @@
     <color name="red_light">#FFFFEBEE</color>
     <color name="blue">#FF1565C0</color>
     <color name="blue_light">#FFE3F2FD</color>
+    <color name="orange">#FFEF6C00</color>
+    <color name="orange_light">#FFFFF3E0</color>
 </resources>
+
