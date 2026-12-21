@@ -2,6 +2,7 @@ package com.example.dompetku
 
 import android.content.Context
 import android.util.Log
+import com.example.dompetku.helper.BudgetManager
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.ListenerRegistration
@@ -12,6 +13,7 @@ import com.google.firebase.firestore.firestore
 
 class TransactionRepository(context: Context) {
 
+    private val appContext = context.applicationContext
     private val prefManager = SharedPrefManager(context)
     private val db = Firebase.firestore
     private var snapshotListener: ListenerRegistration? = null
@@ -118,6 +120,8 @@ class TransactionRepository(context: Context) {
                 .addOnSuccessListener { snapshot ->
                     val syncedList = extractTransactions(snapshot)
                     prefManager.saveTransactions(syncedList)
+                    // Transaksi dari server berubah -> pemakaian budget harus dihitung ulang
+                    BudgetManager.launchRecalculateAll(appContext, notifyIfNeeded = true)
                     Log.d("Firebase", "Sinkronisasi keseluruhan data berhasil (${syncedList.size} data)")
                     onComplete?.invoke(true, syncedList.size, null)
                 }
@@ -165,6 +169,7 @@ class TransactionRepository(context: Context) {
             mergedList.addAll(localUnsynced)
 
             prefManager.saveTransactions(mergedList)
+            BudgetManager.launchRecalculateAll(appContext, notifyIfNeeded = true)
             Log.d("Firebase", "Realtime sync update: ${mergedList.size} transaksi")
         }
     }
